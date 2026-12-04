@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StarForce: The Stellar Display in 3D</title>
+<meta name="description" content="A free 3D view and shift planner for SPI's 1974 game StarForce: every star at its printed hex and Zulu, true distances in Lites, and the odds for every type of shift.">
+<link rel="canonical" href="https://mikirking.com/starforce/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mikirking.com/starforce/">
+<meta property="og:title" content="StarForce: The Stellar Display in 3D">
+<meta property="og:description" content="Turn the 1974 map in three dimensions, measure true distances in Lites, and see the odds for every type of shift. Free, no sign-in.">
+<meta property="og:image" content="https://mikirking.com/starforce/images/og-image-v2.jpg">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="The StarForce Stellar Display in three dimensions, with stars above and below the hex-map plane.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a1413">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/pt-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jost-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root {
+  --sheet: #6f6c66; --ink: #1a1413; --magenta: #ff4f8b; --white: #ffffff;
+  --cream: #f4ecdd; --pale: #ffc2d4; --muted: #d9cfc4; --hexline: #e98fb0;
+  --ui: Jost, Futura, "Century Gothic", sans-serif;
+  --text: "PT Serif", Georgia, "Times New Roman", serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--sheet); color: var(--white); font-family: var(--text);
+  text-align: center; -webkit-font-smoothing: antialiased;
+}
+a { color: var(--pale); }
+a:hover { color: var(--white); }
+:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+.wrap { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+section, header { display: flex; flex-direction: column; align-items: center; }
+.tag {
+  display: inline-block; background: var(--magenta); color: var(--white); font: 800 16px var(--ui);
+  letter-spacing: 5px; padding: 6px 12px 6px 17px; border: 2px solid var(--ink);
+}
+h1 { margin: 0; font: 700 56px/1.1 var(--ui); letter-spacing: 0.5px; text-wrap: balance; max-width: 900px; }
+h2 { margin: 0; font: 600 34px/1.2 var(--ui); }
+h3 { margin: 0; font: 700 22px var(--ui); }
+.sub { margin: 0; font-size: 24px; line-height: 1.4; color: var(--cream); max-width: 760px; text-wrap: balance; }
+.lede, .intro { margin: 0; font-size: 18px; line-height: 1.6; max-width: 680px; }
+.rule { width: 64px; height: 3px; background: var(--magenta); }
+.head { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.top { padding-top: 88px; padding-bottom: 56px; gap: 20px; }
+.top .lede { margin-top: 8px; }
+.app { padding-bottom: 72px; gap: 28px; }
+.frame { width: 100%; max-width: 1180px; border-radius: 10px; overflow: hidden; display: block; }
+.frame img { display: block; width: 100%; height: auto; }
+.frame.magenta { border: 2px solid var(--magenta); background: var(--ink); }
+.frame.ink { border: 2px solid var(--ink); }
+.frame.narrow { max-width: 980px; }
+.cta { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.btn {
+  display: inline-block; background: var(--magenta); color: var(--white); font: 700 20px var(--ui);
+  letter-spacing: 0.5px; text-decoration: none; padding: 15px 32px; border: 2px solid var(--ink); border-radius: 8px;
+}
+.btn:hover { background: #ff6a9c; color: var(--white); }
+.cta p { margin: 0; font-size: 16px; }
+.band { background: var(--ink); padding-top: 72px; padding-bottom: 72px; gap: 44px; }
+.features { width: 100%; max-width: 1080px; display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; }
+.feature { flex: 1 1 280px; max-width: 340px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.feature p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--cream); max-width: 300px; }
+.how { padding-top: 88px; padding-bottom: 40px; gap: 24px; }
+.whole { padding-top: 56px; padding-bottom: 96px; gap: 24px; }
+.just { width: 100%; max-width: 680px; margin-top: 32px; display: flex; flex-direction: column; gap: 20px; text-align: left; }
+.just p { margin: 0; font-size: 18px; line-height: 1.6; text-align: justify; hyphens: manual; -webkit-hyphens: manual; text-wrap: pretty; }
+.just .lead { display: inline-block; font: 600 20px var(--ui); letter-spacing: 1.8px; text-transform: uppercase; color: var(--white); }
+footer {
+  background: var(--ink); border-top: 1px solid var(--hexline); padding-top: 28px;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font: 13px/1.5 Univers, "Univers LT Std", Arial, Helvetica, sans-serif; color: var(--muted);
+}
+footer p { margin: 0; max-width: 900px; }
+footer .credit-lead { color: var(--cream); }
+@media (max-width: 640px) {
+  h1 { font-size: 38px; }
+  h2 { font-size: 28px; }
+  .sub { font-size: 21px; }
+  .top { padding-top: 56px; }
+  .just p { text-align: left; }
+  .btn { font-size: 19px; padding: 14px 24px; }
+}
+</style>
+</head>
+<body>
+
+<header class="top wrap">
+  <span class="tag">STARFORCE</span>
+  <h1>The Stellar Display in 3D</h1>
+  <p class="sub">A shift planner for SPI's 1974 game of interstellar conflict</p>
+  <p class="lede">Every star on Redmond Simonsen's map, lifted to its printed Zulu. Turn the volume, measure the true distance between any two LiteZulus, and see the odds for every type of shift, straight from the 1974 rules.</p>
+</header>
+
+<main>
+<section class="app wrap">
+  <a class="frame magenta" href="planner/index.html" aria-label="Open the Shift Planner">
+    <img src="images/app-shift-planner.jpg" width="1440" height="900" alt="The Shift Planner measuring a shift from Tau Ceti to 82 Eridani: 13 Lites, with the odds for each type of shift and where a Mirror Shift would land.">
+  </a>
+  <div class="cta">
+    <a class="btn" href="planner/index.html">Open the Shift Planner</a>
+    <p>Works best on a computer or tablet. Free, no sign-in.</p>
+  </div>
+</section>
+
+<section class="band wrap">
+  <div class="head">
+    <h2>What it does</h2>
+    <div class="rule"></div>
+  </div>
+  <div class="features">
+    <div class="feature">
+      <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><polygon points="28,6 47,17 47,39 28,50 9,39 9,17" fill="none" stroke="#ff4f8b" stroke-width="2.5"/><line x1="28" y1="10" x2="28" y2="34" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 3"/><circle cx="28" cy="12" r="5" fill="#ffffff"/></svg>
+      <h3>Turn the map</h3>
+      <p>See all 73 stars at their printed heights, above and below the plane, from any angle.</p>
+    </div>
+    <div class="feature">
+      <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><line x1="12" y1="44" x2="44" y2="12" stroke="#ff4f8b" stroke-width="4" stroke-linecap="round"/><line x1="12" y1="44" x2="44" y2="44" stroke="#f4ecdd" stroke-width="2" stroke-dasharray="4 3"/><line x1="44" y1="44" x2="44" y2="12" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 3"/><circle cx="12" cy="44" r="5" fill="#f4ecdd"/><circle cx="44" cy="12" r="5" fill="#ff4f8b"/></svg>
+      <h3>Measure a shift</h3>
+      <p>True distance between any two points, the Overshift odds for S, ES, GS, EGS and GGS, and where a Mirror Shift lands.</p>
+    </div>
+    <div class="feature">
+      <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="16" cy="36" r="6" fill="#ffffff"/><circle cx="40" cy="20" r="7" fill="none" stroke="#f4ecdd" stroke-width="2.5"/><line x1="21" y1="32" x2="34" y2="23" stroke="#f4ecdd" stroke-width="2"/></svg>
+      <h3>1974 and today</h3>
+      <p>Compare Simonsen's star positions with modern measurements and see which stars have moved.</p>
+    </div>
+  </div>
+</section>
+
+<section class="how wrap">
+  <div class="head">
+    <h2>How true distance works</h2>
+    <div class="rule"></div>
+  </div>
+  <p class="intro">Count hexes across the map, subtract the Zulus, and take the slanted side of the triangle. Case 7.52 from the rules, worked out in three dimensions.</p>
+  <div class="frame ink narrow">
+    <img src="images/case-7-52.jpg" width="1600" height="1200" loading="lazy" alt="Diagram of StarForce case 7.52: from 1819/+7 to 1922/+2 is 3 hexes across and 5 Zulus down, a true distance of 6 Lites.">
+  </div>
+</section>
+
+<section class="whole wrap">
+  <div class="head">
+    <h2>The whole Stellar Display</h2>
+    <div class="rule"></div>
+  </div>
+  <p class="intro">All 73 stars plus Sol at their printed hex and Zulu. White stars sit above the plane, pink stars below it, as on the original map.</p>
+  <div class="frame ink">
+    <img src="images/stellar-3d.jpg" width="1800" height="1200" loading="lazy" alt="Three-dimensional view of the StarForce Stellar Display with every star at its printed height.">
+  </div>
+  <div class="just">
+    <p><span class="lead">Redmond A. Simonsen,</span> SPI’s long­time art di­rec­tor, de­signed <i>StarForce</i> in 1974. It was the first game he de­signed en­tire­ly on his own. Its Stellar Display looks like a flat hex map, but every star carries a hidden third co­or­di­nate: the number after the slash is its height above or below the plane of Earth’s equator. John Boardman and George Heap com­piled the star po­si­tions; Simonsen turned them into a playing surface. Measured against a modern star catalog, the map holds up re­mark­ably well. Of the 68 stars that can be matched today, 40 sit at exactly the Zulu that current data gives them, and 24 more are off by a single Lite. The few that miss by more are stars as­tronomers have since mea­sured farther away. Even the pink Zulu limits are exact: they step down with hex dis­tance from Sol, so the playable volume is a sphere with a radius of about 22 Lites, drawn as rings on a flat sheet.</p>
+    <p>The rules are just as precise. Building the Shift Planner meant turning every table in the game into code: the True Distance Table, the Maximum Shift Table, the Overshift results, the Mirror Shift and the rule that keeps a mir­rored StarForce on the map. Not one of them re­quired guess­work. Every worked example in the rule­book comes out exactly as printed, from a six-Lite shift out of 1819/+7 to a twenty-five-Lite Gate-to-Gate jump out of 1319/+1. In “The StarForce Tapes,” talking with John Boardman and Neil Shapiro, Simonsen said a holo­graph­ic pro­jec­tion was what he had in mind when he vi­su­al­ized the map. This page simply draws what he imag­ined. Good game design and good soft­ware demand the same dis­ci­pline, rules exact enough that a machine cannot argue with them, and <i>StarForce</i> had it from the start.</p>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p class="credit-lead">Made with Claude Opus 5.5 by Michael Kirk.</p>
+  <p>Star positions from the 1974 <i>StarForce</i> map, designed by Redmond A. Simonsen, © 1974 Simulations Publications, Inc.<br>“Today” positions from the <a href="https://codeberg.org/astronexus/hyg" rel="noopener">HYG Database</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>.</p>
+  <p>Unofficial fan aid, not affiliated with the rights holders.</p>
+</footer>
+
+</body>
+</html>
